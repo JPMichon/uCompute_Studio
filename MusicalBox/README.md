@@ -1,6 +1,6 @@
 # 🎶 MusicalBox – Real-Time MIDI Accompaniment & Generative Band Engine
 
-**MusicalBox** is an interactive, data-driven MIDI backing band and ambient music generator built for the **[uCompute-Studio](https://github.com/JPMichon/uCompute_Studio)** expansion board and the **uCompute Ecosystem** (`uCompute` / `µCompute Junior`). 
+**MusicalBox** is an interactive, data-driven MIDI backing band and ambient music generator built for the **[uCompute-Studio](https://github.com)** expansion board and the **uCompute Ecosystem** (`uCompute` / `µCompute Junior`).
 
 Instead of playing static MIDI files, **MusicalBox** composes and performs live 4-part arrangements (Bass, Chords/Accompaniment, Drums, and Expressive Soloist) in real time over hardware **MIDI OUT**, complete with introductions, harmonic cadences, drum fills, and a **Mode Random** jukebox that seamlessly transitions between styles every 2 to 3 minutes.
 
@@ -64,31 +64,82 @@ The 240×240 IPS display features a scrollable style selector (6 visible rows at
 
 ## 🎼 Adding Your Own Styles (`styles_db.py`)
 
-`MusicalBox.py` dynamically builds its menu from the keys of the `STYLES` dictionary in `styles_db.py`. To add a new style:
+Both the on-screen menu and the MIDI playback engine read **`styles_db.py`** dynamically. You can create new styles without modifying a single line of `MusicalBox.py` by following these 3 steps:
 
-1. Open **`styles_db.py`** (which includes a full step-by-step French guide and General MIDI instrument cheat sheet in its header comments).
-2. Define your chords and chord progressions (or reuse existing ones like `GRILLES_JAZZ` or `GRILLES_ROCK`).
-3. Add a new entry to `STYLES = { ... }` (keep the display name to **13 characters max** so it fits cleanly on screen):
+### Step 1: Define Your Chords *(Optional if reusing an existing progression)*
+Each chord is defined as a 3-element tuple:
+```python
+ChordName = (Root_Bass_Note, (Acc_Note1, Acc_Note2, Acc_Note3, Acc_Note4), (Solo_Target_Notes...))
+```
+* **`Root_Bass_Note`**: Low reference MIDI note for the bassline (e.g., `36` = C2, `33` = A1, `28` = E1).
+* **4-Note Tuple**: The 4 chord voicings played by the accompaniment track (MIDI Channel 2).
+* **Target Notes Tuple**: Preferred harmonic tones the soloist (MIDI Channel 3) resolves to.
+
+### Step 2: Create a Chord Progression (`GRILLES`)
+Group your chords into one or more progressions *(don't forget the trailing comma if there is only one progression)*:
+```python
+GRILLES_MYSTYLE = (
+    (Chord1, Chord2, Chord3, Chord4),
+    (Chord1, Chord3, Chord2, Chord4),
+)
+```
+
+### Step 3: Add the Style to `STYLES = { ... }`
+Copy the template below into the `STYLES` dictionary at the bottom of `styles_db.py`. Keep the display name to **13 characters max** so it fits cleanly on the 240×240 screen:
 
 ```python
-"My New Style": {
-    "tempo": (0.18, 0.18),          # Eighth-note duration in sec (strong, weak beat; equal = straight, unequal = swing)
-    "basse": 33,                    # GM Bass patch (Channel 1)
-    "acc": 4,                       # GM Accompaniment patch (Channel 2)
-    "solistes": (66, 11, 24),       # Tuple of GM Solo patches randomly selected (Channel 3)
-    "vol_solo": 95,                 # Soloist target volume (0–127)
-    "grilles": GRILLES_JAZZ,        # Chord progression list
-    "densite_solo": 0.45,           # Solo note density (0.0 to 1.0)
-    "batterie": (                   # GM Drum tracks on Channel 9: (Note, (Eighth_Notes_0_to_7), Strong_Vel, Weak_Vel)
-        (42, (0, 1, 2, 3, 4, 5, 6, 7), 60, 40),
-        (36, (0, 4), 85, 80),
-        (38, (2, 6), 90, 90)
+"My New Style": {                   # Max 13 characters to fit cleanly on screen
+    # --- Required Parameters ---
+    "tempo": (0.18, 0.18),          # Eighth-note duration in sec (strong beat, off-beat).
+                                    # Higher = slower. Equal = straight; strong > weak = swing.
+    "basse": 33,                    # General MIDI patch (0-127) for Bass (Channel 1).
+    "acc": 4,                       # General MIDI patch (0-127) for Chords (Channel 2).
+    "solistes": (66, 11, 24),       # Tuple of GM patches (Channel 3) picked randomly for solos.
+    "vol_solo": 95,                 # Soloist target volume (0 to 127).
+    "grilles": GRILLES_JAZZ,        # Chord progression tuple defined in Step 2.
+    "densite_solo": 0.45,           # Probability (0.0 to 1.0) of soloist playing passing notes.
+
+    # --- Rhythm & Accompaniment ---
+    # Drums (Channel 9): tuple of tracks (GM_Perc_Note, (Eighth_Notes_0_to_7), Strong_Vel, Weak_Vel)
+    "batterie": (
+        (42, (0, 1, 2, 3, 4, 5, 6, 7), 60, 40), # Closed Hi-Hat on all eighth notes
+        (36, (0, 4), 85, 80),                   # Kick drum on beats 1 and 3
+        (38, (2, 6), 90, 90)                    # Snare drum on beats 2 and 4
     ),
+    # Bass pattern: semitone offset from Root_Bass_Note across the 8 eighth notes (None = rest)
     "basse_pat": (0, None, None, None, 7, None, None, None),
-    "acc_mode": "plaque",           # "plaque", "alberti", "power_chord", "riff_fuzz", "berlin_seq", or "loop_5"
+    # Accompaniment mode:
+    #   "plaque"      : strums/plays full chord on eighth notes listed in "acc_croches"
+    #   "alberti"     : arpeggiates note-by-note using "acc_motif" (default: (0, 2, 1, 2, 0, 3, 1, 3))
+    #   "power_chord" : plays root + fifth + octave on "acc_croches" (supports "palm_mute": True)
+    #   "riff_fuzz"   : alternates Power Chords on strong beats with a fast riff on off-beats
+    #   "berlin_seq"  : 8-step synth bass sequence + sustained pad on eighth note 0
+    #   "loop_5"      : asymmetric 5-step loop with quarter-tone pitch bends
+    "acc_mode": "plaque",
     "acc_croches": (0, 3),
-}
+
+    # --- Optional Parameters ---
+    "gamme": GAMME_SOLO,            # Scale used by the soloist (default: GAMME_SOLO)
+    "perc_intro": 42,               # Percussion note for the 4-beat count-in (None = silent)
+    "glissando": True,              # Adds a subtle pitch-bend scoop on solo note attacks
+    "var_tempo": False,             # Organic tempo breathing (+/- 12%) on each progression
+    "finale": "jazz",               # "jazz" (harmonic cadence) or "coupure_nette" (hard stop)
+    "mode_solo": "standard",        # "standard", "baroque" (continuous trills), or "loop" (fixed riff)
+    "crash_grille": False,          # Triggers a Crash cymbal (49) at the start of each progression
+    "palm_mute": False,             # Mutes low string between chords (for "power_chord" mode)
+    "break_final": ("solo_batterie", 0.25), # Final bar fill ("solo_batterie" or "larsen_fuzz")
+    "progressif": (25, 55, 95),     # Time thresholds (in sec) to bring instruments in one by one
+},
 ```
+
+### General MIDI (GM) Instrument Cheat Sheet
+
+| Track / Channel | Common GM Program / Note Numbers |
+| :--- | :--- |
+| **Bass (Channel 1)** | `32` Acoustic Bass, `33` Finger Bass, `34` Pick Bass, `36` Slap Bass, `38`/`39` Synth Bass |
+| **Chords (Channel 2)** | `0` Piano, `4` Rhodes EP, `6` Harpsichord, `16`/`18` Organ, `24` Nylon Guitar, `25` Folk Guitar, `27` Clean Guitar, `29` Overdrive, `30` Distortion, `46` Harp, `89`/`90` Synth Pad |
+| **Soloists (Channel 3)** | `11` Vibraphone, `21` Accordion, `22` Harmonica, `40` Violin, `48` Strings, `59` Muted Trumpet, `61` Brass, `62` Synth Brass, `65` Alto Sax, `66` Tenor Sax, `73` Flute, `80`/`81` Synth Lead |
+| **Drums (Channel 9)** | `35`/`36` Kick, `37` Rimshot, `38`/`40` Snare, `39` Clap, `41` Low Tom, `42` Closed HH, `46` Open HH, `49`/`57` Crash, `51` Ride, `54` Tambourine, `70` Maracas, `81` Triangle |
 
 ---
 
