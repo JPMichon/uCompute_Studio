@@ -11,7 +11,7 @@ import random
 import gc
 
 #chargement des styles contenu dans le fichier styles_db.py
-from styles_db_new import STYLES, GAMME_SOLO
+from styles_db import STYLES, GAMME_SOLO
 gc.collect()
 
 
