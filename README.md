@@ -121,8 +121,8 @@ Most GY-PCM5102 DAC breakout boards ship with their configuration pads open on t
 | :---: | :--- | :--- | :--- | :--- |
 | **1** | `AUDIO` | JST XH 2.54mm 3-Pin Header | `CONN-TH_XH2.54_3PIN` | Stereo analog audio output (`LEFT`, `AGND`, `RIGHT`) |
 | **2** | `MIDI-IN`, `MIDI-OUT` | JST XH-5A 2.50mm 5-Pin Header | `CONN-TH_5P-P2.50_XH-5A` | Modular MIDI interface connectors |
-| **2** | `IN`, `OUT` | Green LED 0805 | `LED0805-RD_GREEN` | MIDI IN / OUT activity indicators |
-| **1** | `5V` | Blue LED 0805 | `LED0805-RD_BLUE` | Power indicator |
+| **2** | `IN`, `OUT` | LED 0805 | `LED0805` | MIDI IN / OUT activity indicators |
+| **1** | `5V` | LED 0805 | `LED0805` | Power indicator |
 | **2** | `C3`, `C5` | 10 nF Capacitor | `C0805` | Decoupling / filtering |
 | **1** | `C4` | 100 µF Electrolytic Capacitor | `CAP-SMD_BD5.0-L5.3-W5.3-LS6.3-FD` | 5V power rail decoupling for DAC |
 | **1** | `D9` | 1N4148W Switching Diode | `SOD-123FL_L2.8-W1.8-LS3.7-RD` | Reverse-polarity protection (`1N5819` also compatible) |
