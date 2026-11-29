@@ -68,3 +68,6 @@ Menu_Items = ["Kick", "Snar", "Clap", "HHat", "OHat"]
 3. Connect a MIDI cable from **uCompute-Studio `MIDI-OUT`** to any hardware synthesizer, drum machine, or sound module (such as a General MIDI / Roland MT-32 module).
 4. Upload `st7789_Beatbox.py` to your board and run it (or rename it to `main.py` to launch automatically at power-up).
 
+## 📜 License
+
+Part of the **[uCompute Ecosystem](https://github.com/JPMichon/uCompute_Studio)**, released under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)** license.
