@@ -10,11 +10,6 @@
 
 ---
 
-# Showcase
-
-
-[![Test PCM5102a](https://img.youtube.com/vi/2lDbdElR79k/maxresdefault.jpg)](https://youtu.be/2lDbdElR79k)
----
 
 ## 🔗 Universal Ecosystem & Standalone Compatibility
 
