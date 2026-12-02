@@ -2,7 +2,8 @@
 
 **uCompute-Studio** is an open-architecture I2S audio and MIDI expansion board designed to enrich the **uCompute Ecosystem**. Thanks to its open, standardized pinout, it can also be used directly as a standalone synthesizer and MIDI interface with a **vanilla Raspberry Pi Pico (RP2040 / RP2350)** — no carrier board required.
 
-<img width="1003" height="451" alt="image" src="https://github.com/user-attachments/assets/59799987-61ee-4314-898c-2d1ac9b2d84a" />
+<img width="652" height="470" alt="image" src="https://github.com/user-attachments/assets/af48fa82-8c5a-41fa-b8b5-b6f002f6c7f7" />
+
 
 
 **uCompute-Studio** brings high-fidelity 32-bit I2S stereo audio and hardware MIDI IN/OUT to compact microcontroller projects.
@@ -55,15 +56,6 @@ Thanks to its standard **2.54 mm (0.1") pitch** 14-pin expansion header (**H1**)
   - Standard 5-pin DIN **MIDI-IN** isolated via a high-gain **TLP785GB** optocoupler with calibrated pull-up resistors (`R3`/`R4`) for crisp 31,250 baud signal edges.
   - Buffered **MIDI-OUT** (`GP00`) and dedicated activity LEDs (`IN` / `OUT`) driven through a **74HCT14D** Schmitt-trigger inverter so indicator loads never affect the UART RX line.
 - **Real-Time MicroPython Sound Engine:** Includes dual-core (`_thread`) and native ARM assembly (`@micropython.viper`) firmware turning the board into an expressive, low-latency standalone MIDI synthesizer.
-
----
-
-## 📸 Hardware Prototype & Validation
-
-Before committing to the final 2-layer PCB fabrication, the circuit was fully prototyped and validated on perfboard. This development board was used to tune the **TLP785GB** optocoupler biasing resistors (`R3`/`R4`), verify power rail decoupling (`100 µF`) on the **PCM5102A** DAC, and benchmark the dual-core `@micropython.viper` audio engine in real time.
-
-<img width="833" height="492" alt="image" src="https://github.com/user-attachments/assets/53d46fe3-39ef-4993-a8fe-07815b479253" />
-
 
 
 ---
