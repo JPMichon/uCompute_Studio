@@ -81,7 +81,7 @@ buffer = bytearray(buffer_width * buffer_height * 2)
 
 # Initialisation de l'objet FrameBuffer. 
 # Si les couleurs apparaissent inversées, changez framebuf.RGB565 par sa variante d'inversion d'octets de votre carte
-fbuf = framebuf2.FrameBuffer(buffer, 240, 240, framebuf2.RGB565)
+fbuf = framebuf2.FrameBuffer(buffer, buffer_width, buffer_height, framebuf2.RGB565)
 # Bande de Y=120 à Y=175 (hauteur = 55 px) couvrant le BPM (125) et la barre (160)
 ui_zone = memoryview(buffer)[120 * 240 * 2 : 175 * 240 * 2]
 #--------------------------------------------------------------------------
@@ -93,7 +93,7 @@ spi_sd = SPI(1, baudrate=10_000_000, polarity=0, phase=0, sck=Pin(_SPI1_SCK), mo
 
 
 # Pour faire cute, j'affiche un message pour les impatients 
-fbuf = framebuf2.FrameBuffer(buffer, buffer_width, buffer_height, framebuf2.RGB565)
+
 fbuf.fill(st7789.BLACK) # Efface l'écran (le framefuffer)
 fbuf.large_text('Booting', 60, 100, 2, st7789.WHITE)
 display.blit_buffer(buffer, 0, 0, buffer_width, buffer_height)
@@ -108,11 +108,11 @@ uart_midi = UART(0, baudrate=31250, bits=8, parity=None, stop=1, tx=Pin(_TX_pin)
 def read_keys():
     _read = BTN_Analogue.read_u16()
     _KeyPress='null'
-    if _read < 7000: #Down
+    if _read < 7000: #Up
         _KeyPress='up'
     elif _read < 12000: #Select
         _KeyPress='select'
-    elif _read < 16000: # Up
+    elif _read < 16000: # Down
         _KeyPress='down'
     #print(str(_read))
     return _KeyPress   
